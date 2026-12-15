@@ -1,3 +1,4 @@
+
 package br.com.mpimpressao
 
 import android.Manifest
@@ -7,7 +8,9 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.widget.Button
@@ -24,6 +27,7 @@ class MainActivity : Activity() {
 
     private var socket: BluetoothSocket? = null
     private lateinit var status: TextView
+    private var pedidoPendente: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,6 +58,45 @@ class MainActivity : Activity() {
         layout.addView(teste)
 
         setContentView(layout)
+
+        receberPedido(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        receberPedido(intent)
+    }
+
+    private fun receberPedido(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_VIEW) return
+
+        val uri: Uri = intent.data ?: return
+        if (uri.scheme != "mpimpressao" || uri.host != "print") return
+
+        val texto = uri.getQueryParameter("text")
+
+        if (texto.isNullOrBlank()) {
+            AlertDialog.Builder(this)
+                .setMessage("O pedido recebido está vazio.")
+                .setPositiveButton("OK", null)
+                .show()
+            return
+        }
+
+        pedidoPendente = texto
+
+        if (socket?.isConnected == true) {
+            imprimirPedidoPendente()
+        } else {
+            AlertDialog.Builder(this)
+                .setTitle("Impressora não conectada")
+                .setMessage(
+                    "Conecte à MPT-II e depois solicite a impressão novamente pelo pedido no painel."
+                )
+                .setPositiveButton("OK", null)
+                .show()
+        }
     }
 
     private fun verificarPermissao() {
@@ -149,28 +192,46 @@ class MainActivity : Activity() {
     }
 
     private fun imprimirTeste() {
+        enviarParaImpressora(
+            "MP ESQUINA DO ACAI\nTESTE DE IMPRESSAO\n\n\n"
+        )
+    }
+
+    private fun imprimirPedidoPendente() {
+        val texto = pedidoPendente ?: return
+        pedidoPendente = null
+        enviarParaImpressora(texto)
+    }
+
+    private fun enviarParaImpressora(texto: String) {
         thread {
             try {
                 val impressora = socket
-                    ?: throw Exception("Não conectada")
+                    ?: throw Exception("Impressora não conectada")
+
+                if (!impressora.isConnected) {
+                    throw Exception("Impressora desconectada")
+                }
 
                 impressora.outputStream.write(
-                    "MP ESQUINA DO ACAI\n".toByteArray()
+                    texto.toByteArray(Charsets.UTF_8)
                 )
-
                 impressora.outputStream.write(
-                    "TESTE DE IMPRESSAO\n\n\n".toByteArray()
+                    byteArrayOf(10, 10, 10)
                 )
-
                 impressora.outputStream.flush()
 
                 runOnUiThread {
-                    status.text = "Teste enviado!"
+                    status.text = "Impressão enviada!"
                 }
 
             } catch (e: Exception) {
                 runOnUiThread {
-                    status.text = "Conecte a impressora primeiro"
+                    status.text = "Erro ao imprimir: ${e.message}"
+                    AlertDialog.Builder(this)
+                        .setMessage("Não foi possível imprimir o pedido.")
+                        .setPositiveButton("OK", null)
+                        .show()
                 }
             }
         }
