@@ -17,6 +17,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import java.util.UUID
+import java.nio.charset.Charset
 import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
@@ -217,7 +218,11 @@ class MainActivity : Activity() {
                     throw Exception("Impressora desconectada")
                 }
 
-                socket.outputStream.write(texto.toByteArray(Charsets.UTF_8))
+                // Seleciona a tabela PC860 (português) e envia os bytes nessa codificação.
+                socket.outputStream.write(byteArrayOf(0x1B, 0x40)) // ESC @: reinicia a impressora
+                socket.outputStream.write(byteArrayOf(0x1B, 0x74, 0x03)) // ESC t 3: PC860
+                val charsetPc860 = Charset.forName("IBM860")
+                socket.outputStream.write(texto.toByteArray(charsetPc860))
                 socket.outputStream.flush()
 
                 runOnUiThread {
