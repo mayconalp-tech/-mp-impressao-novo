@@ -1,0 +1,22 @@
+MP IMPRESSÃO - PROJETO ATUALIZADO
+
+O projeto mantém o identificador br.com.mpimpressao e o link de integração mpimpressao://print?text=...
+
+Inclui:
+- Conexão Bluetooth RFCOMM com impressoras pareadas, incluindo MPT-II.
+- Recebimento de pedido por link e impressão manual/pendente após conectar.
+- Tabela IBM860/PC860 para impressão de acentos em português.
+- Configurações salvas no aparelho: idioma/codificação, fonte A/B, tamanho, alinhamento, espaçamento e negrito.
+- Seleção de imagem da logo da loja para impressão monocromática no cupom.
+- Ícone vetorial simples para o aplicativo.
+
+ATENÇÃO:
+- A opção de idioma muda a codificação e os textos do cupom de teste. Ela não traduz automaticamente nomes de produtos ou o texto de pedidos recebido do sistema da loja.
+- Os comandos ESC/POS de fonte, tamanho e imagem dependem da compatibilidade do firmware da impressora. Faça primeiro um teste com a MPT-II.
+- O APK não foi compilado nem testado fisicamente neste ambiente. O arquivo é o projeto-fonte completo para abrir no Android Studio ou enviar ao GitHub e compilar pela ação do GitHub.
+
+COMPILAÇÃO PELO GITHUB:
+1. Envie o conteúdo desta pasta para a raiz do repositório do MP Impressão.
+2. Abra a aba Actions (Ações).
+3. Escolha Gerar MP Impressao e toque em Run workflow (Executar fluxo de trabalho).
+4. Quando terminar, abra a execução e baixe o artefato MP-Impressao-APK.
